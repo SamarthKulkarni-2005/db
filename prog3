@@ -1,0 +1,86 @@
+import heapq
+
+class Puzzle():
+    
+    def __init__(self,start,goal):
+        self.start = start
+        self.goal = goal
+
+    def Printboard(self,state):
+        for i in range(0,9,3):
+            print(state[i:i+3])
+        print()
+
+    def is_goal(self,state):
+        return state == self.goal
+
+    def heuristic(self,state):
+        count = 0
+        for i in range(9):
+            if state[i] != 0 and state[i] != self.goal[i]:
+                count += 1
+        return count
+
+    def get_moves(self,state):
+        
+        moves = []
+
+        zero_idx = state.index(0)
+        row = zero_idx//3
+        col = zero_idx%3
+
+        directions = [(-1,0),(1,0),(0,1),(0,-1)]
+
+        for dr,dc in directions:
+            new_row = row +dr
+            new_col = col + dc
+
+            if new_row < 0 or new_row > 2 or new_col < 0 or new_col > 2:
+                continue
+
+            new_pos = new_row * 3 + new_col
+
+            new_state = list(state)
+            new_state[zero_idx],new_state[new_pos] = new_state[new_pos],new_state[zero_idx]
+
+            moves.append(tuple(new_state))
+
+        return moves
+
+    def solve(self):
+
+        queue = []
+        seen = set()
+        heapq.heappush(queue,(self.heuristic(self.start),0,[self.start]))
+
+        while queue:
+            h,n,path = heapq.heappop(queue)
+
+            current = path[-1]
+            if current in seen:
+                continue
+
+            seen.add(current)
+            if self.is_goal(current):
+                return path
+
+            for new_state in self.get_moves(current):
+                if new_state not in seen:
+                    new_path = path + [new_state]
+                    heapq.heappush(queue,(n+1+self.heuristic(new_state),n+1,new_path))
+
+        return None
+
+initial = (2, 8, 1, 0, 4, 3, 7, 6, 5)
+goal = (1, 2, 3, 8, 0, 4, 7, 6, 5)
+
+puzzle = Puzzle(initial, goal)
+solution = puzzle.solve()
+
+if solution is not None:
+    for state in solution:
+        puzzle.Printboard(state)
+
+    print("Number of moves:", len(solution) - 1)
+else:
+    print("No solution found.")
