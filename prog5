@@ -1,0 +1,50 @@
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from matplotlib import pyplot as plt
+
+
+iris = load_iris()
+X = iris.data[:,:2]
+y = (iris.target != 0).astype(int)
+
+def sigmoid(z):
+    return 1/(1+np.exp(-z))
+
+X_train,X_test,y_train,y_test = train_test_split(X,y,train_size=0.8,random_state=1)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+def logreg(X,y):
+    weights = np.zeros(2)
+    learning_rate = 0.1
+    for _ in range(5000):
+        z = np.dot(X,weights)
+        pred = sigmoid(z)
+        error = pred - y
+        gradient = np.dot(X.T,error)/len(y)
+        weights = weights - learning_rate*gradient
+
+    return weights
+
+weights = logreg(X_train,y_train)
+
+pred = sigmoid(np.dot(X_test,weights))
+y_pred = (pred>0.5).astype(int)
+
+for p in pred:
+    print("A ") if p<0.5 else print("B ")
+print(f"Accuracy = {np.mean(y_pred == y_test)}")
+for x in X_train:
+    plt.scatter(X_train[0], X_train[1], c=y_train)
+
+# Plot decision boundary
+x = np.linspace(X_train[:, 0].min(), X_train[:, 0].max(), 100)
+y_line = -(weights[0] / weights[1]) * x
+
+plt.plot(x, y_line, color="red")
+
+plt.show()
