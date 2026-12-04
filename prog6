@@ -1,0 +1,52 @@
+import numpy as np
+from sklearn.metrics import confusion_matrix,classification_report
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+X_train,X_test,y_train,y_test = train_test_split(X,y,test_size = 0.2, random_state = 1)
+
+class NaiveBayes:
+    
+    def fit(self,X,y):
+        self.classes = np.unique(y)
+        self.mean = []
+        self.var = []
+        self.prior = []
+        for c in self.classes:
+            X_split = X[y==c]
+            self.mean.append(np.mean(X_split,axis = 0))
+            self.var.append(np.var(X_split,axis = 0))
+            self.prior.append(len(X_split)/len(X))
+        self.mean = np.array(self.mean)
+        self.var = np.array(self.var)
+        self.prior = np.array(self.prior)
+
+    def predict(self,X):
+        predictions = []
+        for x in X:
+            scores = []
+            for i in range(len(self.classes)):
+                mean = self.mean[i]
+                var = self.var[i]
+                nume = np.exp(-((x-mean)**2)/(2*var))
+                deno = np.sqrt(2*np.pi*var)
+                pdf = nume/deno
+                score = np.log(self.prior[i]) + np.sum(np.log(pdf))
+                scores.append(score)
+            best_class = self.classes[np.argmax(scores)]
+            predictions.append(best_class)
+
+        return np.array(predictions)
+
+
+model = NaiveBayes()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Accuracy:", np.mean(y_pred == y_test))
+print("Predictions:", iris.target_names[y_pred])
