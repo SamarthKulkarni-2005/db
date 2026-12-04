@@ -1,0 +1,58 @@
+import numpy as np
+from sklearn.datasets import load_iris
+import random
+import matplotlib.pyplot as plt
+
+iris = load_iris()
+X = iris.data
+
+class Kmeans:
+    
+    def __init__(self,k,X):
+        self.k = k
+        self.X = X
+
+    def cluster(self):
+        
+        centroids = random.sample(list(X),self.k)
+
+        for _ in range(100):
+            clusters = [[] for _ in range(self.k)]
+        
+            for point in self.X:
+                distances = []
+                for center in centroids:
+                    distance = np.sqrt(np.sum((point - center)**2))
+                    distances.append(distance)
+                idx = distances.index(min(distances))
+                clusters[idx].append(point)
+
+            new_centroids = []
+            for i in range(self.k):
+                if len(clusters[i]) > 0:
+                    new_center = np.mean(clusters[i],axis = 0)
+                    new_centroids.append(new_center)
+                else:
+                    new_centroids.append(centroids[i])
+
+            centroids = new_centroids
+
+        return centroids,clusters
+
+kmeans = Kmeans(3,X)
+centroids,clusters = kmeans.cluster()
+
+colours = ["r","g","b"]
+
+for i in range(3):
+    for point in clusters[i]:
+        plt.scatter(point[0],point[1],c = colours[i])
+
+for center in centroids:
+    plt.scatter(center[0],center[1],marker = "X",c = "black")
+
+plt.xlabel("Sepal Length")
+plt.ylabel("Sepal Width")
+plt.title("K-Means Clustering")
+plt.show()
+
