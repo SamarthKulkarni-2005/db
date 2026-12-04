@@ -1,0 +1,31 @@
+def sear(func,start,step,max_iter):
+    x = start
+
+    for _ in range(max_iter):
+        right = func(x+step)
+        left = func(x-step)
+        current = func(x)
+        if right >= left and right > current:
+            x += step
+        elif left > right and left > current:
+            x -= step
+        else:
+            break
+
+    return x,func(x)
+
+
+while True:
+    try:
+        func_str = input("Enter function : ")
+        func = eval("lambda x:"+func_str)
+        func(0)
+        break
+    except Exception:
+        print("Invalid function")
+
+start = float(input("Enter the starting number : "))
+
+high,high_val = sear(func,start,0.01,1000)
+
+print(f"Maximum value achieved at {high} and the maximum value is {high_val}")
