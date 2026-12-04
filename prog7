@@ -1,0 +1,46 @@
+from collections import Counter
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import confusion_matrix,classification_report
+
+iris = load_iris()
+X = iris.data
+y = iris.target 
+
+X_train,X_test,y_train,y_test = train_test_split(X,y,test_size=0.3,random_state=1)
+
+class KNN:
+    
+    def __init__(self,k,X_train,y_train):
+        self.k = k
+        self.X_train = X_train
+        self.y_train = y_train
+
+    def predict(self,X):
+        
+        predictions = []
+        
+        for x in X:
+            distances = []
+            
+            for i in range(len(self.X_train)):
+                distance = np.sqrt(np.sum((x-self.X_train[i])**2))
+                distances.append((distance,self.y_train[i]))
+
+            distances.sort()
+            nearest = []
+            for i in range(self.k):
+                nearest.append(distances[i][1])
+
+            answer = Counter(nearest).most_common(1)[0][0]
+            predictions.append(answer)
+
+        return predictions
+
+knn = KNN(3,X_train,y_train)
+
+answers = knn.predict(X_test)
+
+print(iris.target_names[answers])
+print(f"Acuuracy is {np.mean(y_test == answers)}")
