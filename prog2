@@ -1,0 +1,55 @@
+def minimax(total,is_ai_turn,alpha,beta):
+    
+    if total >= 20:
+        if is_ai_turn:
+            return -1
+        else:
+            return 1
+
+    if is_ai_turn:
+        best = -float('inf')
+    else:
+        best = float('inf')
+
+    for move in [1,2,3]:
+        score = minimax(total + move,not is_ai_turn,alpha,beta)
+        if is_ai_turn:
+            best = max(best,score)
+            alpha = max(alpha,best)
+        else:
+            best = min(best,score)
+            beta = min(beta,score)
+        if beta <= alpha:
+            break
+    return best
+
+total = 0
+while total < 20:
+    
+    human_move = int(input("Enter your move :"))
+    while human_move not in [1,2,3]:
+        print("Enter valid")
+        human_move = int(input("Enter your move :"))
+
+    total = total + human_move
+    print(f"total score after you move is {total}")
+
+    if total >= 20:
+        print("HUMAN WINS !!!!")
+        break
+
+    best_score = -float('inf')
+    best_move = 1
+    for move in [1,2,3]:
+        score = minimax(total + move,False,-float('inf'),float('inf'))
+        if score > best_score:
+            best_score = score
+            best_move = move
+
+    total = total + best_move
+    print(f"total score after AI's move is {total}")
+    if total >= 20:
+            print("AI WINS !!!!")
+            break
+
+    
